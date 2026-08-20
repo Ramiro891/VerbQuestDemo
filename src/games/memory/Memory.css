@@ -1,0 +1,201 @@
+.mem-setup {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mem-option-group {
+  margin-bottom: 24px;
+}
+
+.mem-option-label {
+  display: block;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+
+.mem-option-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.mem-start-btn {
+  margin-top: 8px;
+}
+
+/* Playing */
+
+.mem-playing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.mem-hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.mem-hud span {
+  padding: 8px 14px;
+  background: var(--bg);
+  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-full);
+  font-family: var(--heading);
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.mem-board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.mem-card {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+  aspect-ratio: 1;
+  perspective: 1000px;
+}
+
+.mem-card:disabled {
+  cursor: default;
+}
+
+.mem-card-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.45s;
+}
+
+.mem-card.flipped .mem-card-inner {
+  transform: rotateY(180deg);
+}
+
+.mem-card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  text-align: center;
+  border-radius: var(--radius-sm);
+  backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.mem-card-back {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--violet), white 18%), var(--violet));
+  box-shadow: 0 3px 0 var(--violet-dark);
+}
+
+.mem-card-front {
+  transform: rotateY(180deg);
+  background: var(--bg);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-h);
+  font-weight: 600;
+  font-size: clamp(8px, 2.3vw, 13px);
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.mem-card.matched .mem-card-front {
+  background: var(--green-light);
+  color: var(--green-dark);
+}
+
+/* Reduced motion: swap the 3D rotation for a plain opacity crossfade. */
+@media (prefers-reduced-motion: reduce) {
+  .mem-card-inner {
+    transform: none !important;
+  }
+
+  .mem-card-face {
+    backface-visibility: visible;
+  }
+
+  .mem-card-back {
+    opacity: 1;
+  }
+
+  .mem-card-front {
+    transform: none;
+    opacity: 0;
+  }
+
+  .mem-card.flipped .mem-card-back {
+    opacity: 0;
+  }
+
+  .mem-card.flipped .mem-card-front {
+    opacity: 1;
+  }
+}
+
+.mem-progress {
+  font-size: 13px;
+  color: var(--text);
+  margin: 0;
+}
+
+.mem-feedback {
+  font-family: var(--heading);
+  font-weight: 600;
+  font-size: 14px;
+  padding: 6px 16px;
+  border-radius: var(--radius-full);
+}
+
+.mem-feedback.correct {
+  color: var(--green-dark);
+  background: var(--green-light);
+  animation: pop-bounce var(--dur-med) var(--ease-pop) both;
+}
+
+.mem-feedback.incorrect {
+  color: var(--coral-dark);
+  background: var(--accent-4-bg);
+  animation: shake-soft 0.35s ease-in-out both;
+}
+
+/* Result */
+
+.mem-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.mem-result-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+@media (max-width: 480px) {
+  .mem-board {
+    gap: 6px;
+  }
+}

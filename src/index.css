@@ -1,0 +1,393 @@
+:root {
+  /* Ink + neutrals */
+  --text-h: #2b2d42;
+  --text: color-mix(in srgb, var(--text-h), white 40%);
+  --bg: #ffffff;
+  --bg-app-start: #f7f8ff;
+  --bg-app-end: #eef0fb;
+  --code-bg: #f3f2fb;
+  --on-color: #fff;
+
+  /* Accent families: base / light (fills, backgrounds) / dark (text, outlines, shadows) */
+  --violet: #7c6ff0;
+  --violet-light: #edebfe;
+  --violet-dark: #3a2e9e;
+
+  --green: #3ad68a;
+  --green-light: #def7ec;
+  --green-dark: #0c6b41;
+
+  --blue: #4fc0f0;
+  --blue-light: #e1f4fd;
+  --blue-dark: #0a5b80;
+
+  --amber: #ffc24b;
+  --amber-light: #fff2d6;
+  --amber-dark: #7e5407;
+
+  --coral: #ff7a85;
+  --coral-light: #ffe6e8;
+  --coral-dark: #ae2c39;
+
+  /* Back-compat aliases: existing rules reference these names, now pointing at the new palette */
+  --accent: var(--violet);
+  --accent-bg: var(--violet-light);
+  --accent-border: color-mix(in srgb, var(--violet), transparent 65%);
+  --accent-2: var(--blue);
+  --accent-2-bg: var(--blue-light);
+  --accent-3: var(--amber);
+  --accent-3-bg: var(--amber-light);
+  --accent-4: var(--coral);
+  --accent-4-bg: var(--coral-light);
+  --success: var(--green-dark);
+  --danger: var(--coral-dark);
+
+  /* Radii */
+  --radius-btn: 18px;
+  --radius-card: 24px;
+  --radius-lg: var(--radius-card);
+  --radius-md: 18px;
+  --radius-sm: 12px;
+  --radius-full: 999px;
+
+  /* Neutral shadow fallback (tinted, per-family shadows come from .btn-chunky/.card-pop) */
+  --shadow: 0 16px 32px -14px color-mix(in srgb, var(--violet-dark), transparent 78%), 0 4px 10px -4px color-mix(in srgb, var(--violet-dark), transparent 86%);
+  --shadow-sm: 0 6px 14px -8px color-mix(in srgb, var(--violet-dark), transparent 82%);
+
+  --sans: "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+  --heading: "Fredoka", var(--sans);
+  --mono: ui-monospace, Consolas, monospace;
+
+  /* Motion */
+  --ease-pop: cubic-bezier(0.22, 1.4, 0.36, 1);
+  --dur-fast: 0.15s;
+  --dur-med: 0.3s;
+
+  /* Sticker text: any selector opts in by setting --ink and using .text-sticker's text-shadow formula.
+     NOTE: the 8-value shadow is written inline (not via a shared --sticker-shadow custom property) because
+     var()-inside-a-custom-property does not re-resolve --ink per element when overridden by a sibling
+     selector in this engine (verified) — only a var() referenced directly by the property itself does. */
+  --ink: var(--violet-dark);
+
+  font: 17px/150% var(--sans);
+  letter-spacing: 0.1px;
+  color-scheme: light;
+  color: var(--text);
+  background: var(--bg-app-start);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  @media (max-width: 1024px) {
+    font-size: 16px;
+  }
+}
+
+#root {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: linear-gradient(160deg, var(--bg-app-start) 0%, var(--bg-app-end) 55%, var(--bg-app-start) 100%);
+  background-attachment: fixed;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow-x: hidden;
+}
+
+/* Ambient background blobs: fixed to the viewport, always behind content, never intercept clicks. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 10% 8%, var(--violet) 0%, transparent 70%),
+    radial-gradient(32% 26% at 90% 20%, var(--blue) 0%, transparent 70%),
+    radial-gradient(34% 28% at 22% 96%, var(--coral) 0%, transparent 70%);
+  opacity: 0.3;
+  filter: blur(70px);
+}
+
+h1,
+h2 {
+  font-family: var(--heading);
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+h1 {
+  font-size: 40px;
+  letter-spacing: -0.5px;
+  margin: 32px 0;
+  @media (max-width: 1024px) {
+    font-size: 30px;
+    margin: 20px 0;
+  }
+}
+h2 {
+  font-size: 20px;
+  line-height: 118%;
+  letter-spacing: -0.2px;
+  margin: 0 0 8px;
+  @media (max-width: 1024px) {
+    font-size: 18px;
+  }
+}
+p {
+  margin: 0;
+}
+
+button,
+input,
+select {
+  font-family: var(--sans);
+}
+
+code,
+.counter {
+  font-family: var(--mono);
+  display: inline-flex;
+  border-radius: 4px;
+  color: var(--text-h);
+}
+
+code {
+  font-size: 15px;
+  line-height: 135%;
+  padding: 4px 8px;
+  background: var(--code-bg);
+}
+
+/* ---------- Reusable design-system utilities ---------- */
+
+/* Chunky button: bold color fill, thick bottom "shadow" border, presses down on click. */
+.btn-chunky {
+  --btn-base: var(--violet);
+  --btn-dark: var(--violet-dark);
+  --ink: var(--btn-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: none;
+  border-radius: var(--radius-btn);
+  padding: 14px 28px;
+  font-family: var(--heading);
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--on-color);
+  text-shadow: 0 1.5px 0 var(--ink), 0 -1.5px 0 var(--ink), 1.5px 0 0 var(--ink), -1.5px 0 0 var(--ink), 1px 1px 0 var(--ink),
+    -1px 1px 0 var(--ink), 1px -1px 0 var(--ink), -1px -1px 0 var(--ink);
+  text-decoration: none;
+  cursor: pointer;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--btn-base), white 18%), var(--btn-base));
+  box-shadow: 0 6px 0 var(--btn-dark);
+  transform: translateY(0);
+  transition: transform var(--dur-fast) ease, box-shadow var(--dur-fast) ease, filter var(--dur-fast) ease;
+}
+
+.btn-chunky:hover {
+  filter: brightness(1.04);
+}
+
+.btn-chunky:active {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 var(--btn-dark);
+}
+
+.btn-chunky:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: none;
+  transform: none;
+}
+
+/* Neutral chunky button (white fill) for secondary actions / unselected toggle states. */
+.btn-chunky.neutral {
+  color: var(--text-h);
+  text-shadow: none;
+  background: var(--bg);
+  box-shadow: 0 6px 0 var(--code-bg);
+}
+
+.btn-chunky.neutral:active {
+  box-shadow: 0 1px 0 var(--code-bg);
+}
+
+.btn-chunky.violet {
+  --btn-base: var(--violet);
+  --btn-dark: var(--violet-dark);
+}
+.btn-chunky.green {
+  --btn-base: var(--green);
+  --btn-dark: var(--green-dark);
+}
+.btn-chunky.blue {
+  --btn-base: var(--blue);
+  --btn-dark: var(--blue-dark);
+}
+.btn-chunky.amber {
+  --btn-base: var(--amber);
+  --btn-dark: var(--amber-dark);
+}
+.btn-chunky.coral {
+  --btn-base: var(--coral);
+  --btn-dark: var(--coral-dark);
+}
+
+/* Sticker text: white letters with a colored outline, legible on any saturated fill.
+   Set --ink to the family's dark token before/on the same element that uses this class. */
+.text-sticker {
+  color: var(--on-color);
+  font-weight: 600;
+  text-shadow: 0 1.5px 0 var(--ink), 0 -1.5px 0 var(--ink), 1.5px 0 0 var(--ink), -1.5px 0 0 var(--ink), 1px 1px 0 var(--ink),
+    -1px 1px 0 var(--ink), 1px -1px 0 var(--ink), -1px -1px 0 var(--ink);
+}
+
+.text-sticker.violet {
+  --ink: var(--violet-dark);
+}
+.text-sticker.green {
+  --ink: var(--green-dark);
+}
+.text-sticker.blue {
+  --ink: var(--blue-dark);
+}
+.text-sticker.amber {
+  --ink: var(--amber-dark);
+}
+.text-sticker.coral {
+  --ink: var(--coral-dark);
+}
+
+/* Card / tile pop-in, used for anything that should feel "chunky" and alive on entry. */
+.card-pop {
+  animation: card-pop-in var(--dur-med) var(--ease-pop) both;
+}
+
+/* Screen-level entrance, applied to every page/phase root section. */
+.page-content > section {
+  animation: screen-enter var(--dur-med) ease both;
+}
+
+@keyframes screen-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes card-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pop-bounce {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes shake-soft {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+.confetti {
+  position: relative;
+  width: 100%;
+  height: 0;
+  pointer-events: none;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  animation: confetti-fall 0.9s ease-out forwards;
+}
+
+.confetti-piece.violet {
+  background: var(--violet);
+}
+.confetti-piece.green {
+  background: var(--green);
+}
+.confetti-piece.blue {
+  background: var(--blue);
+}
+.confetti-piece.amber {
+  background: var(--amber);
+}
+.confetti-piece.coral {
+  background: var(--coral);
+}
+
+@keyframes confetti-fall {
+  0% {
+    transform: translate(var(--x0), 0) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--x1), 90px) rotate(var(--spin));
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
